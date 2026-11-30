@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta http-equiv="content-type" content="text/html; charset=UTF-8">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Employee Benefits Ranker</title>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beyond the Paycheck — Employee Benefits Selector</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -13,8 +13,10 @@
       --border: #e2e8f0;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
-      --top5-bg: #eff6ff;
-      --top5-border: #93c5fd;
+      --selected-bg: #eff6ff;
+      --selected-border: #93c5fd;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
       --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
       --radius: 12px;
     }
@@ -38,9 +40,47 @@
       margin: 0 auto;
     }
 
+    /* Stepper */
+    .stepper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--muted);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .step-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .step-pill.completed {
+      background: var(--selected-bg);
+      color: var(--primary);
+      border: 1px solid var(--selected-border);
+    }
+
+    .step-sep {
+      color: #cbd5e1;
+    }
+
     header {
       text-align: center;
-      margin-bottom: 1.75rem;
+      margin-bottom: 1.5rem;
     }
 
     header h1 {
@@ -77,12 +117,18 @@
     }
 
     .badge-info {
-      background: var(--top5-bg);
+      background: var(--selected-bg);
       color: var(--primary);
-      font-weight: 600;
-      padding: 0.25rem 0.65rem;
+      font-weight: 700;
+      padding: 0.3rem 0.75rem;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .badge-info.complete {
+      background: var(--success-bg);
+      color: var(--success);
     }
 
     .benefits-list {
@@ -92,61 +138,66 @@
       gap: 0.55rem;
     }
 
-    .benefit-item {
+    .benefit-btn {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
       display: flex;
       align-items: center;
       gap: 0.85rem;
-      padding: 0.8rem 1rem;
+      padding: 0.85rem 1rem;
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 10px;
-      cursor: grab;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
-      user-select: none;
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
     }
 
-    .benefit-item:active {
-      cursor: grabbing;
+    .benefit-btn:hover:not(:disabled) {
+      border-color: #94a3b8;
+      background: #f8fafc;
     }
 
-    .benefit-item.top-five {
-      background: var(--top5-bg);
-      border-color: var(--top5-border);
+    .benefit-btn:active:not(:disabled) {
+      transform: scale(0.995);
     }
 
-    .benefit-item.dragging {
+    .benefit-btn.selected {
+      background: var(--selected-bg);
+      border-color: var(--primary);
+    }
+
+    .benefit-btn.selected:hover {
+      background: #dbeafe;
+      border-color: var(--primary-hover);
+    }
+
+    .benefit-btn:disabled {
       opacity: 0.45;
-      transform: scale(0.99);
+      cursor: not-allowed;
     }
 
-    .benefit-item.drag-over {
-      border-top: 3px solid var(--primary);
-    }
-
-    .rank-badge {
-      min-width: 30px;
-      height: 30px;
-      border-radius: 8px;
+    .checkbox-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
+      flex-shrink: 0;
       font-size: 0.85rem;
-      background: #f1f5f9;
-      color: var(--muted);
-      flex-shrink: 0;
+      font-weight: 700;
+      color: transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
-    .benefit-item.top-five .rank-badge {
+    .benefit-btn.selected .checkbox-circle {
       background: var(--primary);
+      border-color: var(--primary);
       color: #ffffff;
-    }
-
-    .drag-handle {
-      color: #94a3b8;
-      font-size: 1.1rem;
-      line-height: 1;
-      flex-shrink: 0;
     }
 
     .benefit-title {
@@ -155,62 +206,17 @@
       font-weight: 500;
     }
 
-    .move-controls {
-      display: flex;
-      gap: 0.3rem;
-      flex-shrink: 0;
-    }
-
-    .icon-btn {
-      width: 30px;
-      height: 30px;
-      border: 1px solid var(--border);
-      background: #ffffff;
-      color: var(--text);
-      border-radius: 6px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.85rem;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .icon-btn:hover:not(:disabled) {
-      background: #f8fafc;
-      border-color: #cbd5e1;
-    }
-
-    .icon-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    .cutoff-divider {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      margin: 0.35rem 0;
-      color: var(--primary);
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .cutoff-divider::before,
-    .cutoff-divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: var(--top5-border);
-    }
-
     .action-bar {
       position: sticky;
       bottom: 1rem;
       margin-top: 1.5rem;
       display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .action-bar.end {
       justify-content: flex-end;
     }
 
@@ -227,12 +233,19 @@
       font-weight: 600;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
-      transition: background-color 0.15s ease, transform 0.15s ease;
+      transition: background-color 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: var(--primary-hover);
       transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      background: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.75;
     }
 
     .btn-secondary {
@@ -247,6 +260,7 @@
       font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
       transition: background-color 0.15s ease;
     }
 
@@ -254,11 +268,11 @@
       background: #f8fafc;
     }
 
-    /* Results Screen */
     .hidden {
       display: none !important;
     }
 
+    /* Results Screen */
     .top5-results {
       list-style: none;
       display: flex;
@@ -272,16 +286,16 @@
       align-items: center;
       gap: 1rem;
       padding: 1.1rem 1.25rem;
-      background: var(--top5-bg);
-      border: 1px solid var(--top5-border);
+      background: var(--selected-bg);
+      border: 1px solid var(--selected-border);
       border-radius: 12px;
       animation: fadeSlideIn 0.3s ease forwards;
       opacity: 0;
     }
 
-    .result-rank {
-      width: 38px;
-      height: 38px;
+    .result-check {
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       background: var(--primary);
       color: #ffffff;
@@ -294,7 +308,7 @@
     }
 
     .result-title {
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       font-weight: 600;
       color: var(--text);
     }
@@ -307,11 +321,17 @@
       gap: 0.75rem;
     }
 
+    .results-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
     .copy-feedback {
       font-size: 0.85rem;
-      color: #16a34a;
+      color: var(--success);
       font-weight: 600;
-      margin-left: 0.5rem;
     }
 
     @keyframes fadeSlideIn {
@@ -328,207 +348,68 @@
 </head>
 <body>
   <div class="container">
-    <!-- STEP 1: RANKING VIEW -->
-    <section id="ranking-view">
+    <!-- PROGRESS STEPPER -->
+    <nav class="stepper" aria-label="Progress">
+      <span id="pill-1" class="step-pill active">1. Top Half (11)</span>
+      <span class="step-sep" aria-hidden="true">&rsaquo;</span>
+      <span id="pill-2" class="step-pill">2. Top 5</span>
+      <span class="step-sep" aria-hidden="true">&rsaquo;</span>
+      <span id="pill-3" class="step-pill">3. Your Results</span>
+    </nav>
+
+    <!-- STEP 1: CHOOSE TOP HALF (11 OF 22) -->
+    <section id="step1-view">
       <header>
-        <h1>Rank Your Employee Benefits</h1>
-        <p>Drag and drop (or use the arrows) to order all 22 options from most valued (#1) to least valued (#22).</p>
+        <h1>Choose Your Top Half</h1>
+        <p>Select the 11 benefits that matter most to you—no need to rank them in order.</p>
       </header>
 
       <div class="card">
         <div class="instructions">
-          <span>Tip: Focus on placing your highest priorities in positions 1–5.</span>
-          <span class="badge-info">Top 5 Highlighted</span>
+          <span>Click any option to select or deselect it.</span>
+          <span id="step1-counter" class="badge-info">0 of 11 selected</span>
         </div>
 
-        <ul id="benefits-list" class="benefits-list" aria-label="Employee benefits ranking list"><li class="benefit-item top-five" draggable="true" data-index="0">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">1</span>
-          <span class="benefit-title">Expanded Mental Health Support</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up" disabled="disabled">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="benefit-item top-five" draggable="true" data-index="1">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">2</span>
-          <span class="benefit-title">Preventive and Virtual Care Options</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="benefit-item top-five" draggable="true" data-index="2">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">3</span>
-          <span class="benefit-title">Wellness Stipends and Programs</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="benefit-item top-five" draggable="true" data-index="3">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">4</span>
-          <span class="benefit-title">Flexible Work Arrangements</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="benefit-item top-five" draggable="true" data-index="4">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">5</span>
-          <span class="benefit-title">Additional Paid Time Off (PTO) Options</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="cutoff-divider" aria-hidden="true">Top 5 Cutoff</li><li class="benefit-item" draggable="true" data-index="5">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">6</span>
-          <span class="benefit-title">Commuter and Location-Based Support</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="benefit-item" draggable="true" data-index="6">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">7</span>
-          <span class="benefit-title">Retirement Planning and Employer Contributions</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="benefit-item" draggable="true" data-index="7">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">8</span>
-          <span class="benefit-title">Student Loan Assistance</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="benefit-item" draggable="true" data-index="8">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">9</span>
-          <span class="benefit-title">Tuition Reimbursement and Learning Stipends</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="benefit-item" draggable="true" data-index="9">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">10</span>
-          <span class="benefit-title">Financial Wellness Programs (Beyond Retirement)</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="benefit-item" draggable="true" data-index="10">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">11</span>
-          <span class="benefit-title">Legal Benefits and Identity Protection (i.e., legal assistance for wills, housing, family law)</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="benefit-item" draggable="true" data-index="11">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">12</span>
-          <span class="benefit-title">Parental and Caregiver Support</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="benefit-item" draggable="true" data-index="12">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">13</span>
-          <span class="benefit-title">Pet Insurance and "Non-Traditional" Dependents</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="benefit-item" draggable="true" data-index="13">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">14</span>
-          <span class="benefit-title">Lifestyle and Convenience Perks</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="benefit-item" draggable="true" data-index="14">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">15</span>
-          <span class="benefit-title">Fertility, Family-Building, and Reproductive Health Benefits</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="benefit-item" draggable="true" data-index="15">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">16</span>
-          <span class="benefit-title">Long-Term Care and Aging Support Benefits</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="benefit-item" draggable="true" data-index="16">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">17</span>
-          <span class="benefit-title">Peer-to-Peer Recognition Programs</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="benefit-item" draggable="true" data-index="17">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">18</span>
-          <span class="benefit-title">Social Connection and Team-Building Support</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="benefit-item" draggable="true" data-index="18">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">19</span>
-          <span class="benefit-title">Flexible Spending and Lifestyle Accounts</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="benefit-item" draggable="true" data-index="19">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">20</span>
-          <span class="benefit-title">Extra Flexibility In Lieu of Extra Spend (i.e., choice-based holidays, summer Fridays)</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="benefit-item" draggable="true" data-index="20">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">21</span>
-          <span class="benefit-title">Benefits That Support Real Life Moments (i.e., Emergency Savings Programs, Paid Volunteer Time)</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down">▼</button>
-          </div>
-        </li><li class="benefit-item" draggable="true" data-index="21">
-          <span class="drag-handle" aria-hidden="true">⋮⋮</span>
-          <span class="rank-badge">22</span>
-          <span class="benefit-title">Base Salary</span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up">▲</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down" disabled="disabled">▼</button>
-          </div>
-        </li></ul>
+        <ul id="step1-list" class="benefits-list" aria-label="All 22 employee benefits"></ul>
       </div>
 
-      <div class="action-bar">
-        <button id="next-btn" class="btn-primary" type="button" aria-label="View Top 5 Benefits">
-          <span>See My Top 5</span>
-          <span aria-hidden="true">→</span>
+      <div class="action-bar end">
+        <button id="to-step2-btn" class="btn-primary" type="button" disabled>
+          <span>Narrow to Top 5</span>
+          <span aria-hidden="true">&rarr;</span>
         </button>
       </div>
     </section>
 
-    <!-- STEP 2: TOP 5 RESULTS VIEW -->
+    <!-- STEP 2: CHOOSE TOP 5 (5 OF 11) -->
+    <section id="step2-view" class="hidden">
+      <header>
+        <h1>Choose Your Top 5</h1>
+        <p>From your top half, select the 5 benefits you value most—still no ranking needed.</p>
+      </header>
+
+      <div class="card">
+        <div class="instructions">
+          <span>Pick 5 from your shortlisted options below.</span>
+          <span id="step2-counter" class="badge-info">0 of 5 selected</span>
+        </div>
+
+        <ul id="step2-list" class="benefits-list" aria-label="Your top 11 employee benefits"></ul>
+      </div>
+
+      <div class="action-bar">
+        <button id="back-to-step1-btn" class="btn-secondary" type="button">
+          <span aria-hidden="true">&larr;</span>
+          <span>Edit Top Half</span>
+        </button>
+        <button id="to-results-btn" class="btn-primary" type="button" disabled>
+          <span>See My Top 5</span>
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 3: TOP 5 RESULTS VIEW -->
     <section id="results-view" class="hidden">
       <header>
         <h1>Your Top 5 Most Valued Benefits</h1>
@@ -536,16 +417,17 @@
       </header>
 
       <div class="card">
-        <ol id="top5-list" class="top5-results"></ol>
+        <ul id="top5-list" class="top5-results"></ul>
 
         <div class="results-actions">
-          <button id="back-btn" class="btn-secondary" type="button">
-            <span aria-hidden="true">←</span>
-            <span>Edit Rankings</span>
+          <button id="back-to-step2-btn" class="btn-secondary" type="button">
+            <span aria-hidden="true">&larr;</span>
+            <span>Edit Top 5</span>
           </button>
-          <div>
-            <button id="copy-btn" class="btn-secondary" type="button">Copy Top 5</button>
+          <div class="results-right-actions">
             <span id="copy-feedback" class="copy-feedback hidden">Copied!</span>
+            <button id="copy-btn" class="btn-secondary" type="button">Copy Top 5</button>
+            <button id="reset-btn" class="btn-secondary" type="button">Start Over</button>
           </div>
         </div>
       </div>
@@ -553,7 +435,6 @@
   </div>
 
   <script>
-    // 21 employee benefits from Selerix + 22nd item: "Base Salary"
     const benefits = [
       "Expanded Mental Health Support",
       "Preventive and Virtual Care Options",
@@ -579,128 +460,164 @@
       "Base Salary"
     ];
 
-    const listEl = document.getElementById("benefits-list");
-    const rankingView = document.getElementById("ranking-view");
+    const TOP_HALF_TARGET = Math.ceil(benefits.length / 2); // 11
+    const TOP_FIVE_TARGET = 5;
+
+    const topHalfSelected = new Set();
+    const topFiveSelected = new Set();
+
+    // Views & Stepper
+    const step1View = document.getElementById("step1-view");
+    const step2View = document.getElementById("step2-view");
     const resultsView = document.getElementById("results-view");
+    const pill1 = document.getElementById("pill-1");
+    const pill2 = document.getElementById("pill-2");
+    const pill3 = document.getElementById("pill-3");
+
+    // Step 1 elements
+    const step1ListEl = document.getElementById("step1-list");
+    const step1Counter = document.getElementById("step1-counter");
+    const toStep2Btn = document.getElementById("to-step2-btn");
+
+    // Step 2 elements
+    const step2ListEl = document.getElementById("step2-list");
+    const step2Counter = document.getElementById("step2-counter");
+    const backToStep1Btn = document.getElementById("back-to-step1-btn");
+    const toResultsBtn = document.getElementById("to-results-btn");
+
+    // Step 3 elements
     const top5ListEl = document.getElementById("top5-list");
-    const nextBtn = document.getElementById("next-btn");
-    const backBtn = document.getElementById("back-btn");
+    const backToStep2Btn = document.getElementById("back-to-step2-btn");
     const copyBtn = document.getElementById("copy-btn");
     const copyFeedback = document.getElementById("copy-feedback");
+    const resetBtn = document.getElementById("reset-btn");
 
-    let draggedIndex = null;
+    function setStep(stepNumber) {
+      step1View.classList.toggle("hidden", stepNumber !== 1);
+      step2View.classList.toggle("hidden", stepNumber !== 2);
+      resultsView.classList.toggle("hidden", stepNumber !== 3);
 
-    function renderList() {
-      listEl.innerHTML = "";
+      pill1.className = `step-pill ${stepNumber === 1 ? "active" : "completed"}`;
+      pill2.className = `step-pill ${stepNumber === 2 ? "active" : stepNumber > 2 ? "completed" : ""}`;
+      pill3.className = `step-pill ${stepNumber === 3 ? "active" : ""}`;
 
-      benefits.forEach((benefit, index) => {
-        if (index === 5) {
-          const divider = document.createElement("li");
-          divider.className = "cutoff-divider";
-          divider.setAttribute("aria-hidden", "true");
-          divider.textContent = "Top 5 Cutoff";
-          listEl.appendChild(divider);
-        }
+      copyFeedback.classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
+    function renderSelectionList(container, itemIndices, selectedSet, targetCount, counterEl, nextBtn, onToggle) {
+      container.innerHTML = "";
+      const limitReached = selectedSet.size >= targetCount;
+
+      itemIndices.forEach((benefitIndex) => {
+        const isSelected = selectedSet.has(benefitIndex);
         const li = document.createElement("li");
-        li.className = `benefit-item${index < 5 ? " top-five" : ""}`;
-        li.draggable = true;
-        li.dataset.index = index;
 
-        li.innerHTML = `
-          <span class="drag-handle" aria-hidden="true">&#8942;&#8942;</span>
-          <span class="rank-badge">${index + 1}</span>
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `benefit-btn${isSelected ? " selected" : ""}`;
+        btn.setAttribute("aria-pressed", String(isSelected));
+        btn.disabled = !isSelected && limitReached;
+
+        btn.innerHTML = `
+          <span class="checkbox-circle" aria-hidden="true">&#10003;</span>
           <span class="benefit-title"></span>
-          <div class="move-controls">
-            <button type="button" class="icon-btn move-up" aria-label="Move up" ${index === 0 ? "disabled" : ""}>&#9650;</button>
-            <button type="button" class="icon-btn move-down" aria-label="Move down" ${index === benefits.length - 1 ? "disabled" : ""}>&#9660;</button>
-          </div>
         `;
+        btn.querySelector(".benefit-title").textContent = benefits[benefitIndex];
 
-        li.querySelector(".benefit-title").textContent = benefit;
-
-        // Button movement
-        li.querySelector(".move-up").addEventListener("click", () => moveItem(index, index - 1));
-        li.querySelector(".move-down").addEventListener("click", () => moveItem(index, index + 1));
-
-        // Drag and drop events
-        li.addEventListener("dragstart", (e) => {
-          draggedIndex = index;
-          li.classList.add("dragging");
-          e.dataTransfer.effectAllowed = "move";
-        });
-
-        li.addEventListener("dragend", () => {
-          li.classList.remove("dragging");
-          document.querySelectorAll(".drag-over").forEach((el) => el.classList.remove("drag-over"));
-          draggedIndex = null;
-        });
-
-        li.addEventListener("dragover", (e) => {
-          e.preventDefault();
-          e.dataTransfer.dropEffect = "move";
-          if (draggedIndex !== null && draggedIndex !== index) {
-            li.classList.add("drag-over");
-          }
-        });
-
-        li.addEventListener("dragleave", () => {
-          li.classList.remove("drag-over");
-        });
-
-        li.addEventListener("drop", (e) => {
-          e.preventDefault();
-          li.classList.remove("drag-over");
-          if (draggedIndex !== null && draggedIndex !== index) {
-            moveItem(draggedIndex, index);
-          }
-        });
-
-        listEl.appendChild(li);
+        btn.addEventListener("click", () => onToggle(benefitIndex));
+        li.appendChild(btn);
+        container.appendChild(li);
       });
+
+      counterEl.textContent = `${selectedSet.size} of ${targetCount} selected`;
+      counterEl.classList.toggle("complete", selectedSet.size === targetCount);
+      nextBtn.disabled = selectedSet.size !== targetCount;
     }
 
-    function moveItem(fromIndex, toIndex) {
-      if (toIndex < 0 || toIndex >= benefits.length) return;
-      const [moved] = benefits.splice(fromIndex, 1);
-      benefits.splice(toIndex, 0, moved);
-      renderList();
+    function renderStep1() {
+      const allIndices = benefits.map((_, idx) => idx);
+      renderSelectionList(
+        step1ListEl,
+        allIndices,
+        topHalfSelected,
+        TOP_HALF_TARGET,
+        step1Counter,
+        toStep2Btn,
+        (idx) => {
+          if (topHalfSelected.has(idx)) {
+            topHalfSelected.delete(idx);
+            topFiveSelected.delete(idx); // keep Step 2 consistent if removed from Step 1
+          } else if (topHalfSelected.size < TOP_HALF_TARGET) {
+            topHalfSelected.add(idx);
+          }
+          renderStep1();
+        }
+      );
     }
 
-    function showTopFive() {
-      const top5 = benefits.slice(0, 5);
+    function renderStep2() {
+      const shortlistedIndices = Array.from(topHalfSelected).sort((a, b) => a - b);
+      renderSelectionList(
+        step2ListEl,
+        shortlistedIndices,
+        topFiveSelected,
+        TOP_FIVE_TARGET,
+        step2Counter,
+        toResultsBtn,
+        (idx) => {
+          if (topFiveSelected.has(idx)) {
+            topFiveSelected.delete(idx);
+          } else if (topFiveSelected.size < TOP_FIVE_TARGET) {
+            topFiveSelected.add(idx);
+          }
+          renderStep2();
+        }
+      );
+    }
+
+    function renderResults() {
+      const finalIndices = Array.from(topFiveSelected).sort((a, b) => a - b);
       top5ListEl.innerHTML = "";
 
-      top5.forEach((benefit, idx) => {
+      finalIndices.forEach((benefitIndex, idx) => {
         const li = document.createElement("li");
         li.className = "result-item";
         li.style.animationDelay = `${idx * 70}ms`;
         li.innerHTML = `
-          <span class="result-rank">${idx + 1}</span>
+          <span class="result-check" aria-hidden="true">&#10003;</span>
           <span class="result-title"></span>
         `;
-        li.querySelector(".result-title").textContent = benefit;
+        li.querySelector(".result-title").textContent = benefits[benefitIndex];
         top5ListEl.appendChild(li);
       });
-
-      rankingView.classList.add("hidden");
-      resultsView.classList.remove("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    nextBtn.addEventListener("click", showTopFive);
+    // Navigation events
+    toStep2Btn.addEventListener("click", () => {
+      renderStep2();
+      setStep(2);
+    });
 
-    backBtn.addEventListener("click", () => {
-      resultsView.classList.add("hidden");
-      rankingView.classList.remove("hidden");
-      copyFeedback.classList.add("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    backToStep1Btn.addEventListener("click", () => {
+      renderStep1();
+      setStep(1);
+    });
+
+    toResultsBtn.addEventListener("click", () => {
+      renderResults();
+      setStep(3);
+    });
+
+    backToStep2Btn.addEventListener("click", () => {
+      renderStep2();
+      setStep(2);
     });
 
     copyBtn.addEventListener("click", () => {
-      const text = benefits
-        .slice(0, 5)
-        .map((item, i) => `${i + 1}. ${item}`)
+      const text = Array.from(topFiveSelected)
+        .sort((a, b) => a - b)
+        .map((idx) => `• ${benefits[idx]}`)
         .join("\n");
 
       navigator.clipboard.writeText(text).then(() => {
@@ -709,7 +626,15 @@
       });
     });
 
-    renderList();
-  </script>
+    resetBtn.addEventListener("click", () => {
+      topHalfSelected.clear();
+      topFiveSelected.clear();
+      renderStep1();
+      setStep(1);
+    });
 
-</body><div id="pt-ext-selection" role="presentation" data-pt-ext-root="true" data-pt-instance="86220df9-d513-4042-9627-1e645eea9942"></div></html>
+    // Initial render
+    renderStep1();
+  </script>
+</body>
+</html>
